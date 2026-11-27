@@ -1,0 +1,98 @@
+@baseUrl = http://localhost:5180
+# Paste ids from earlier responses here.
+@counterpartyId = 00000000-0000-0000-0000-000000000000
+@contractId = 00000000-0000-0000-0000-000000000000
+
+### Health
+GET {{baseUrl}}/health
+
+### Contracts whose notice deadline is in the next 30 days (the "needs a decision" list)
+GET {{baseUrl}}/api/contracts/upcoming-notice-deadlines?withinDays=30
+
+### Same, including contracts where notice was already given
+GET {{baseUrl}}/api/contracts/upcoming-notice-deadlines?withinDays=60&includeNoticeGiven=true
+
+### List contracts: filters status, counterpartyId, ownerEmail, autoRenew, endDateFrom, endDateTo, search; sortBy EndDate|NoticeDeadline|Title|CreatedAt
+GET {{baseUrl}}/api/contracts?status=Active&sortBy=NoticeDeadline&page=1&pageSize=20
+
+### Counterparties
+GET {{baseUrl}}/api/counterparties?search=soft
+
+### Create a counterparty
+POST {{baseUrl}}/api/counterparties
+Content-Type: application/json
+
+{
+  "name": "Example Supplier Ltd",
+  "contactName": "Account Manager",
+  "contactEmail": "accounts@supplier.example"
+}
+
+### Edit a counterparty
+PUT {{baseUrl}}/api/counterparties/{{counterpartyId}}
+Content-Type: application/json
+
+{
+  "name": "Example Supplier Limited",
+  "contactName": "Account Manager",
+  "contactEmail": "accounts@supplier.example"
+}
+
+### Create a contract (starts as Draft)
+POST {{baseUrl}}/api/contracts
+Content-Type: application/json
+
+{
+  "title": "Managed print services",
+  "reference": "ESL-2027-01",
+  "description": "Printers and toner for all offices.",
+  "counterpartyId": "{{counterpartyId}}",
+  "owner": { "name": "Contract Owner", "email": "contract.owner@example.com" },
+  "startDate": "2026-01-01",
+  "endDate": "2026-12-31",
+  "value": { "amount": 9600, "currency": "EUR" },
+  "renewalTerms": { "autoRenew": true, "renewalLengthMonths": 12, "noticePeriodDays": 60 }
+}
+
+### Get a contract (includes renewal history)
+GET {{baseUrl}}/api/contracts/{{contractId}}
+
+### Edit a contract (Draft or Active only)
+PUT {{baseUrl}}/api/contracts/{{contractId}}
+Content-Type: application/json
+
+{
+  "title": "Managed print services",
+  "reference": "ESL-2027-01",
+  "counterpartyId": "{{counterpartyId}}",
+  "owner": { "name": "Contract Owner", "email": "contract.owner@example.com" },
+  "startDate": "2026-01-01",
+  "endDate": "2027-01-31",
+  "value": { "amount": 10400, "currency": "EUR" },
+  "renewalTerms": { "autoRenew": true, "renewalLengthMonths": 12, "noticePeriodDays": 60 }
+}
+
+### Activate (Draft -> Active)
+POST {{baseUrl}}/api/contracts/{{contractId}}/activate
+
+### Give notice (body optional; givenOn defaults to today and must be on or before the notice deadline)
+POST {{baseUrl}}/api/contracts/{{contractId}}/notice
+Content-Type: application/json
+
+{
+  "note": "Notice emailed to the account manager."
+}
+
+### Terminate (Active -> Terminated, reason required)
+POST {{baseUrl}}/api/contracts/{{contractId}}/terminate
+Content-Type: application/json
+
+{
+  "reason": "Service no longer needed after office closure."
+}
+
+### Audit log for a contract
+GET {{baseUrl}}/api/contracts/{{contractId}}/audit-log
+
+### OpenAPI document (Development only)
+GET {{baseUrl}}/openapi/v1.json

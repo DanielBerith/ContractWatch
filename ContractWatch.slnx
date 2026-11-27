@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ContractWatch.Api/ContractWatch.Api.csproj" />
+    <Project Path="src/ContractWatch.Application/ContractWatch.Application.csproj" />
+    <Project Path="src/ContractWatch.Domain/ContractWatch.Domain.csproj" />
+    <Project Path="src/ContractWatch.Infrastructure/ContractWatch.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ContractWatch.IntegrationTests/ContractWatch.IntegrationTests.csproj" />
+    <Project Path="tests/ContractWatch.UnitTests/ContractWatch.UnitTests.csproj" />
+  </Folder>
+</Solution>
